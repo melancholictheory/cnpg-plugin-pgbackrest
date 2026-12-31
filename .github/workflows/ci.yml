@@ -42,23 +42,5 @@ jobs:
           DAGGER_VERSION: 0.21.12
         run: |
           curl -L https://dl.dagger.io/dagger/install.sh | BIN_DIR=$HOME/.local/bin sh
-      - name: Run CI task
-        run: |
-          task ci
-      - name: Write manifest
-        run: |
-          task manifest
-      - name: Publish images
-        if: |
-          github.event_name == 'workflow_dispatch' ||
-          github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
-          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
-        run: |
-          task publish
-      - name: Attach manifest to workflow run
-        uses: actions/upload-artifact@v7
-        with:
-          name: manifest.yaml
-          path: ./manifest.yaml
+      - name: Run isolated ephemeral E2E
+        run: task e2e-ephemeral
